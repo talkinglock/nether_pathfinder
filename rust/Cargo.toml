@@ -1,0 +1,16 @@
+[package]
+name = "rust"
+version = "0.1.0"
+edition = "2024"
+[profile.release]
+lto = false
+codegen-units = 16
+panic = "abort"
+[profile.dev]
+lto = false
+[dependencies]
+nether_generator = { path = "../../nether_generator/rust/nether_generator/" }
+[build-dependencies]
+cc = "1.14.0"
+[lib]
+crate-type=["staticlib"]

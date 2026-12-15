@@ -1,0 +1,14 @@
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/thiserror/0a56280017c923aa/out/thiserror-0a56280017c923aa.d: /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs /mnt/l/Dev/nether_pathfinder/rust/target/release/build/thiserror/73d5f4474b15de7b/out/private.rs
+
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/thiserror/0a56280017c923aa/out/libthiserror-0a56280017c923aa.rlib: /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs /mnt/l/Dev/nether_pathfinder/rust/target/release/build/thiserror/73d5f4474b15de7b/out/private.rs
+
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/thiserror/0a56280017c923aa/out/libthiserror-0a56280017c923aa.rmeta: /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs /home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs /mnt/l/Dev/nether_pathfinder/rust/target/release/build/thiserror/73d5f4474b15de7b/out/private.rs
+
+/home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs:
+/home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs:
+/home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs:
+/home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs:
+/home/gransugar/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs:
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/thiserror/73d5f4474b15de7b/out/private.rs:
+
+# env-dep:OUT_DIR=/mnt/l/Dev/nether_pathfinder/rust/target/release/build/thiserror/73d5f4474b15de7b/out

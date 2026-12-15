@@ -1,0 +1,13 @@
+prefix=/mnt/l/Dev/nether_pathfinder/rust/target/debug/build/sola-raylib-sys/7abb06f3a5d70532/out
+exec_prefix=${prefix}
+includedir=/mnt/l/Dev/nether_pathfinder/rust/target/debug/build/sola-raylib-sys/7abb06f3a5d70532/out/include
+libdir=/mnt/l/Dev/nether_pathfinder/rust/target/debug/build/sola-raylib-sys/7abb06f3a5d70532/out/lib
+
+Name: GLFW
+Description: A multi-platform library for OpenGL, window and input
+Version: 3.5.1
+URL: https://www.glfw.org/
+Requires.private: 
+Libs: -L${libdir} -lglfw3
+Libs.private: -lrt -lm -ldl
+Cflags: -I${includedir}

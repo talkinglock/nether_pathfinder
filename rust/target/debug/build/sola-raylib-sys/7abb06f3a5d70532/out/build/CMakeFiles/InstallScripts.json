@@ -1,0 +1,10 @@
+{
+	"InstallScripts" : 
+	[
+		"/mnt/l/Dev/nether_pathfinder/rust/target/debug/build/sola-raylib-sys/7abb06f3a5d70532/out/build/cmake_install.cmake",
+		"/mnt/l/Dev/nether_pathfinder/rust/target/debug/build/sola-raylib-sys/7abb06f3a5d70532/out/build/raylib/cmake_install.cmake",
+		"/mnt/l/Dev/nether_pathfinder/rust/target/debug/build/sola-raylib-sys/7abb06f3a5d70532/out/build/raylib/external/glfw/cmake_install.cmake",
+		"/mnt/l/Dev/nether_pathfinder/rust/target/debug/build/sola-raylib-sys/7abb06f3a5d70532/out/build/raylib/external/glfw/src/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

@@ -1,0 +1,11 @@
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/sola-raylib-sys/dbe3dcbe976a0a9f/out/lib/libraylib.a
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/sola-raylib-sys/dbe3dcbe976a0a9f/out/include/raylib.h
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/sola-raylib-sys/dbe3dcbe976a0a9f/out/include/rcamera.h
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/sola-raylib-sys/dbe3dcbe976a0a9f/out/include/rlgl.h
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/sola-raylib-sys/dbe3dcbe976a0a9f/out/include/raymath.h
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/sola-raylib-sys/dbe3dcbe976a0a9f/out/lib/pkgconfig/raylib.pc
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/sola-raylib-sys/dbe3dcbe976a0a9f/out/lib/cmake/raylib/raylib-config-version.cmake
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/sola-raylib-sys/dbe3dcbe976a0a9f/out/lib/cmake/raylib/raylib-config-version.cmake
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/sola-raylib-sys/dbe3dcbe976a0a9f/out/lib/cmake/raylib/raylib-config.cmake
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/sola-raylib-sys/dbe3dcbe976a0a9f/out/lib/cmake/raylib/raylib-targets.cmake
+/mnt/l/Dev/nether_pathfinder/rust/target/release/build/sola-raylib-sys/dbe3dcbe976a0a9f/out/lib/cmake/raylib/raylib-targets-release.cmake

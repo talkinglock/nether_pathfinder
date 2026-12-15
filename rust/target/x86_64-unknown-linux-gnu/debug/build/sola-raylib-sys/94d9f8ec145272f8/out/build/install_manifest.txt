@@ -1,0 +1,11 @@
+/mnt/l/Dev/nether_pathfinder/rust/target/x86_64-unknown-linux-gnu/debug/build/sola-raylib-sys/94d9f8ec145272f8/out/lib/libraylib.a
+/mnt/l/Dev/nether_pathfinder/rust/target/x86_64-unknown-linux-gnu/debug/build/sola-raylib-sys/94d9f8ec145272f8/out/include/raylib.h
+/mnt/l/Dev/nether_pathfinder/rust/target/x86_64-unknown-linux-gnu/debug/build/sola-raylib-sys/94d9f8ec145272f8/out/include/rcamera.h
+/mnt/l/Dev/nether_pathfinder/rust/target/x86_64-unknown-linux-gnu/debug/build/sola-raylib-sys/94d9f8ec145272f8/out/include/rlgl.h
+/mnt/l/Dev/nether_pathfinder/rust/target/x86_64-unknown-linux-gnu/debug/build/sola-raylib-sys/94d9f8ec145272f8/out/include/raymath.h
+/mnt/l/Dev/nether_pathfinder/rust/target/x86_64-unknown-linux-gnu/debug/build/sola-raylib-sys/94d9f8ec145272f8/out/lib/pkgconfig/raylib.pc
+/mnt/l/Dev/nether_pathfinder/rust/target/x86_64-unknown-linux-gnu/debug/build/sola-raylib-sys/94d9f8ec145272f8/out/lib/cmake/raylib/raylib-config-version.cmake
+/mnt/l/Dev/nether_pathfinder/rust/target/x86_64-unknown-linux-gnu/debug/build/sola-raylib-sys/94d9f8ec145272f8/out/lib/cmake/raylib/raylib-config-version.cmake
+/mnt/l/Dev/nether_pathfinder/rust/target/x86_64-unknown-linux-gnu/debug/build/sola-raylib-sys/94d9f8ec145272f8/out/lib/cmake/raylib/raylib-config.cmake
+/mnt/l/Dev/nether_pathfinder/rust/target/x86_64-unknown-linux-gnu/debug/build/sola-raylib-sys/94d9f8ec145272f8/out/lib/cmake/raylib/raylib-targets.cmake
+/mnt/l/Dev/nether_pathfinder/rust/target/x86_64-unknown-linux-gnu/debug/build/sola-raylib-sys/94d9f8ec145272f8/out/lib/cmake/raylib/raylib-targets-debug.cmake
