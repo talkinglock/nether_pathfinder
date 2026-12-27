@@ -12,6 +12,9 @@ pub const Chunk = struct {
     pos: pos.Chunk,
     raw_chunk: ffi.RawChunk,
 
+    pub fn getPos(self: *@This()) pos.Chunk {
+        return self.pos;
+    }
     pub fn getBlock(self: *const Chunk, block_pos: *const pos.Block) ?Block {
         const ptr: [*c]ffi.RawChunk = @ptrCast(@constCast(&self.raw_chunk));
         const block_result_raw = ffi.RAWCHUNKGetBlock(

@@ -1,36 +1,53 @@
 const std = @import("std");
-const KDTree = @import("kdtree.zig").KDTree(Node);
+const helper = @import("../common/util/helper.zig");
+const kdmod = @import("kdtree.zig");
+pub const KNode = kdmod.NodeBase(RRTNode);
+const KDTree = @import("kdtree.zig").KDTree(RRTNode);
 const ArenaAllocator = std.heap.ArenaAllocator;
 const Allocator = std.mem.Allocator;
 const World = @import("../ffi/world.zig").World;
-const Sprint = @import("sprint.zig").Sprint;
 const Array = std.ArrayList;
 const pos = @import("../common/util/pos.zig");
+const Sprint = @import("sprint.zig").Sprint;
+const Stack = @import("mobiusstack.zig").Stack;
 
-const Node = struct { parent: ?*Node, children: Array(*Node), cost: u8, position: pos.Block };
+pub const RRTNode = struct {
+    cost: f64,
+    parent: ?*KNode,
+    children: std.ArrayList(*KNode),
+};
 
 pub const RRTConfig = struct {
-    MoveAmount: f32 = 5,
+    MoveAmount: f64 = 5,
+    ship_radius: i32 = 5,
+    fake_map_radius: i32 = 10,
+    neighborhood_squared: i64,
 };
 
-pub const RRTStepStatus = enum {
+pub const RRTStepStatus = union(enum) {
     Unfinished,
-    Finished,
+    Finished: *KNode,
 };
-pub const RRTErr = error{};
+pub const RRTErr = error{
+    OutOfMemory,
+    Overflow,
+};
 
 pub const RRT = struct {
     tree: KDTree,
     rng: std.Random.Xoroshiro128,
     config: RRTConfig,
-    sprint: *const Sprint,
+    sprint: *Sprint,
 
-    fn isBlockClearWithRadius(self: *@This(), position: pos.Block, radius: i32) !bool {
-        for (-radius..radius) |x_raw| {
-            for (-radius..radius) |y_raw| {
-                for (-radius..radius) |z_raw| {
+    fn isBlockClearWithRadius(self: *@This(), position: pos.Block, radius: i32) error{OutOfBounds}!bool {
+        var x_raw = -radius;
+        var y_raw = -radius;
+        var z_raw = -radius;
+        while (x_raw <= radius) : (x_raw += 1) {
+            while (y_raw <= radius) : (y_raw += 1) {
+                while (z_raw <= radius) : (z_raw += 1) {
                     const raw = pos.Block.new(x_raw, y_raw, z_raw);
-                    const check = raw.vec.add(position.vec);
+                    const check = pos.Block.fromVec(raw.vec.add(position.vec));
 
                     const status = try self.sprint.isBlockClearOrGenerate(check);
                     if (!status) {
@@ -39,42 +56,44 @@ pub const RRT = struct {
                 }
             }
         }
+        return true;
     }
 
     // https://www.geeksforgeeks.org/python/bresenhams-algorithm-for-3-d-line-drawing/
-    fn isPathClear(self: *@This(), start: pos.I3, end: pos.I3, radius: i64) bool {
+    fn isPathClear(self: *@This(), start: pos.I3, end: pos.I3, radius: i32) error{OutOfBounds}!bool {
         const dx = @abs(end.x - start.x);
         const dy = @abs(end.y - start.y);
         const dz = @abs(end.z - start.z);
-        const xs = if (end.x > start.x)
+        const xs: i32 = if (end.x > start.x)
             1
         else
             -1;
-        const ys = if (end.y > start.y)
+        const ys: i32 = if (end.y > start.y)
             1
         else
             -1;
-        const zs = if (end.z > start.z)
+        const zs: i32 = if (end.z > start.z)
             1
         else
             -1;
 
+        var pos_ptr = start;
         if (dx >= dy and dx >= dz) {
             var p1 = 2 * dy - dx;
             var p2 = 2 * dz - dx;
             while (start.x != end.x) {
-                start.x += xs;
+                pos_ptr.x += xs;
                 if (p1 >= 0) {
-                    start.y += ys;
+                    pos_ptr.y += ys;
                     p1 -= 2 * dx;
                 }
                 if (p2 >= 0) {
-                    start.z += zs;
+                    pos_ptr.z += zs;
                     p2 -= 2 * dx;
                 }
                 p1 += 2 * dy;
                 p2 += 2 * dz;
-                if (!(try self.sprint.isBlockClearOrGenerate(start))) {
+                if (!(try self.isBlockClearWithRadius(pos.Block.fromVec(pos_ptr), radius))) {
                     return false;
                 }
             }
@@ -83,35 +102,38 @@ pub const RRT = struct {
             var p2 = 2 * dz - dy;
 
             while (start.y != end.y) {
-                start.y += ys;
+                pos_ptr.y += ys;
                 if (p1 >= 0) {
-                    start.x += xs;
+                    pos_ptr.x += xs;
                     p1 -= 2 * dy;
                 }
                 if (p2 >= 0) {
-                    start.z += zs;
+                    pos_ptr.z += zs;
                     p2 -= 2 * dy;
                 }
                 p1 += 2 * dx;
                 p2 += 2 * dz;
+                if (!(try self.isBlockClearWithRadius(pos.Block.fromVec(pos_ptr), radius))) {
+                    return false;
+                }
             }
         } else {
             var p1 = 2 * dy - dz;
             var p2 = 2 * dx - dz;
 
-            while (start.z != end.z) {
-                start.z += zs;
+            while (pos_ptr.z != end.z) {
+                pos_ptr.z += zs;
                 if (p1 >= 0) {
-                    start.y += ys;
+                    pos_ptr.y += ys;
                     p1 -= 2 * dz;
                 }
                 if (p2 >= 0) {
-                    start.x += xs;
+                    pos_ptr.x += xs;
                     p2 -= 2 * dz;
                 }
                 p1 += 2 * dy;
                 p2 += 2 * dx;
-                if (!(try self.sprint.isBlockClearOrGenerate(start))) {
+                if (!(try self.isBlockClearWithRadius(pos.Block.fromVec(pos_ptr), radius))) {
                     return false;
                 }
             }
@@ -120,13 +142,19 @@ pub const RRT = struct {
     }
 
     pub fn getRandomPos(self: *@This()) pos.Block {
-        const uX = self.*.rng.next();
-        const uY = self.*.rng.next();
-        const uZ = self.*.rng.next();
-        const x: i64 = @bitCast(uX);
-        const y: i64 = @intCast(uY);
-        const z: i64 = @bitCast(uZ);
-        return pos.Block.new(@intCast(x), @intCast(y), @intCast(z));
+        const origin = self.sprint.origin.toBlock();
+        const x = self.rng.random().intRangeAtMost(
+            i32,
+            origin.vec.x - self.config.fake_map_radius,
+            origin.vec.x + self.config.fake_map_radius,
+        );
+        const z = self.rng.random().intRangeAtMost(
+            i32,
+            origin.vec.x - self.config.fake_map_radius,
+            origin.vec.x + self.config.fake_map_radius,
+        );
+        const y = self.rng.random().intRangeAtMost(i32, 0, 127);
+        return pos.Block.new(x, y, z);
     }
 
     pub fn getRandomDirection(self: *@This(), current_pos: pos.Block) error{VectorZero}!pos.F3 {
@@ -135,41 +163,134 @@ pub const RRT = struct {
         return difference.mul_scalar(self.config.MoveAmount);
     }
 
-    pub fn step(self: *@This()) RRTErr!RRTStepStatus {
+    pub fn step(self: *@This(), alloc: Allocator, working_list: *std.ArrayList(*KNode)) Allocator.Error!RRTStepStatus {
         const random_pos = self.getRandomPos();
         const nearest_neighbor_pot = self.tree.nearestNeighbor(random_pos.vec);
-        const nearest_neighbor = if (nearest_neighbor_pot) |n|
+        var nearest_neighbor = if (nearest_neighbor_pot) |n|
             n
         else
             return RRTStepStatus.Unfinished;
 
         const new_node_pos = blk: {
-            const delta = random_pos.vec.sub(nearest_neighbor.position.vec);
+            const delta = random_pos.vec.sub(nearest_neighbor.pos);
             const delta_norm = delta.normalize(f64) catch {
                 // delta is zero
                 return RRTStepStatus.Unfinished;
             };
-            break :blk nearest_neighbor.position.vec.add(delta_norm.mul_scalar(self.config.MoveAmount));
+            break :blk nearest_neighbor.pos.add(delta_norm.mul_scalar(self.config.MoveAmount).toType(i32));
         };
 
         if (!self.sprint.isBlockInBounds(pos.Block.fromVec(new_node_pos))) {
             return RRTStepStatus.Unfinished;
         }
+        const is_clear = self.isPathClear(nearest_neighbor.pos, new_node_pos, self.config.ship_radius) catch {
+            // OutOfBounds
+            std.debug.print("[WARN] [RRT] |Step| Path reached out of bounds", .{});
+            return RRTStepStatus.Unfinished;
+        };
+        if (!is_clear) {
+            return RRTStepStatus.Unfinished;
+        }
+
+        _ = try self.tree.nearestNeighborRadius(
+            new_node_pos,
+            self.config.ship_radius,
+            alloc,
+            working_list,
+        );
+        defer working_list.clearRetainingCapacity();
+
+        var cheapest_neighbor: ?*KNode = null;
+        var cheapest_neighbor_cost = std.math.floatMax(f64);
+        for (working_list.items) |neighbor| {
+            const is_neighbor_clear = self.isPathClear(neighbor.pos, new_node_pos, self.config.ship_radius) catch {
+                // OutOfBounds
+                std.debug.print("[WARN] [RRT] |Step| Path reached out of bounds", .{});
+                return RRTStepStatus.Unfinished;
+            };
+            if (!is_neighbor_clear) {
+                continue;
+            }
+            const dist = neighbor.pos.sub(new_node_pos).lengthSquared(f64);
+            const cost = @This().calcCost(&neighbor.data, dist);
+            if (cost < cheapest_neighbor_cost) {
+                cheapest_neighbor_cost = dist;
+                cheapest_neighbor = neighbor;
+            }
+        }
+        var node = try self.tree.insert(
+            RRTNode{
+                .children = std.ArrayList(*KNode).empty,
+                .cost = cheapest_neighbor_cost,
+                .parent = cheapest_neighbor,
+            },
+            new_node_pos,
+        );
+        for (working_list.items) |neighbor| {
+            if (cheapest_neighbor) |cheapest_neigh| {
+                if (neighbor == cheapest_neigh) {
+                    continue;
+                }
+            }
+
+            const is_neighbor_clear = self.isPathClear(neighbor.pos, new_node_pos, self.config.ship_radius) catch {
+                // OutOfBounds
+                std.debug.print("[WARN] [RRT] |Step| Path reached out of bounds", .{});
+                return RRTStepStatus.Unfinished;
+            };
+            if (!is_neighbor_clear) {
+                continue;
+            }
+            const dist = neighbor.pos.sub(new_node_pos).lengthSquared(f64);
+            const cost = @This().calcCost(&neighbor.data, dist);
+            if (cost < neighbor.data.cost) {
+                neighbor.data.parent = node;
+                _ = try node.data.children.append(alloc, node);
+
+                neighbor.data.cost = cost;
+
+                for (neighbor.data.children.items) |child| {
+                    const child_dist = child.pos.sub(neighbor.pos).lengthSquared(f64);
+                    const child_cost = @This().calcCost(&neighbor.data, child_dist);
+                    child.data.cost = child_cost;
+                }
+            }
+        }
+        if (new_node_pos.z >= self.sprint.origin.toBlock().vec.z + (self.sprint.config.distance_between_sprints_z << 1)) {
+            return RRTStepStatus{ .Finished = node };
+        } else {
+            return RRTStepStatus.Unfinished;
+        }
     }
 
-    pub fn new(sprintAlloc: Allocator, sprint: *const Sprint, seed: u64, config: RRTConfig) RRT {
+    pub fn calcPath(end_node: *const KNode, alloc: Allocator) error{OutOfMemory}!std.mem.ReverseIterator([]pos.Block) {
+        var list = std.ArrayList(pos.Block).empty;
+        var node = end_node;
+        while (node.data.parent != null) {
+            _ = try list.append(alloc, pos.Block.fromVec(node.pos));
+            node = node.data.parent.?;
+        }
+        const iter = std.mem.reverseIterator(list.items);
+        // 'list' invalid
+        return iter;
+    }
+
+    fn calcCost(neighbor: *RRTNode, dist: f64) f64 {
+        const base = neighbor.cost;
+        return base + dist;
+    }
+
+    pub fn new(sprintAlloc: Allocator, sprint: *Sprint, seed: u64, config: RRTConfig) RRT {
         const rng = std.Random.Xoroshiro128.init(seed);
         return .{ .tree = KDTree.new(sprintAlloc), .sprint = sprint, .rng = rng, .config = config };
     }
 };
 
 //LUASTARTDONOTDELETE
-//DELETE_THIS_LINE_ONLY_TO_REBULD=NodeRRTConfigRRTStepStatusRRT;;
+//DELETE_THIS_LINE_ONLY_TO_REBULD=RRTNodeRRTConfigRRT;;
 test {
-    @import("std").testing.refAllDecls(Node);
+    @import("std").testing.refAllDecls(RRTNode);
     @import("std").testing.refAllDecls(RRTConfig);
-    @import("std").testing.refAllDecls(RRTStepStatus);
     @import("std").testing.refAllDecls(RRT);
 }
 //LUAENDDONOTDELETE
-

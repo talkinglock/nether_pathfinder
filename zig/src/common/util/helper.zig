@@ -1,4 +1,29 @@
+const std = @import("std");
+const math = std.math;
 const Type = enum { Float, Int };
+
+/// For use at compile time
+pub fn getSmallestFittingInt(maximum_value: comptime_int) type {
+    if (maximum_value < math.powi(u128, 2, 4)) {
+        return u4;
+    }
+    if (maximum_value < math.powi(u128, 2, 8)) {
+        return u4;
+    }
+    if (maximum_value < math.powi(u128, 2, 16)) {
+        return u16;
+    }
+    if (maximum_value < math.powi(u128, 2, 32)) {
+        return u32;
+    }
+    if (maximum_value < math.powi(u128, 2, 64)) {
+        return u64;
+    }
+    if (maximum_value < math.powi(u128, 2, 128)) {
+        return u128;
+    }
+    @compileError("Absurdley large number");
+}
 
 pub fn numToType(object: anytype, new_type: type) new_type {
     const object_type = switch (@typeInfo(@TypeOf(object))) {
@@ -28,12 +53,9 @@ pub fn numToType(object: anytype, new_type: type) new_type {
     }
 }
 
-
-
-
 //LUASTARTDONOTDELETE
 //DELETE_THIS_LINE_ONLY_TO_REBULD=Type;;
-test{
-@import("std").testing.refAllDecls(Type);
+test {
+    @import("std").testing.refAllDecls(Type);
 }
 //LUAENDDONOTDELETE

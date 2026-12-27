@@ -2,6 +2,7 @@ const std = @import("std");
 const helper = @import("helper.zig");
 const math = std.math;
 
+pub const I2 = Vector2(i32);
 pub const I3 = Vector(i32);
 pub const F3 = Vector(f64); // Double precision is needed for various reasons, namely pathfinding aproaches the precision limit
 
@@ -33,7 +34,52 @@ pub const Block = struct {
         return Chunk.new(self.vec.x >> 4, self.vec.z >> 4);
     }
 };
+pub fn Vector2(comptime T: type) type {
+    return struct {
+        x: T,
+        z: T,
+        pub fn new(x: T, z: T) Vector2(T) {
+            return .{ .x = x, .z = z };
+        }
 
+        pub fn mul_scalar(self: *const Vector2(T), scalar: anytype) Vector2(T) {
+            return self.mul(Vector2(T).new(scalar, scalar));
+        }
+        pub fn mul(self: *const Vector2(T), other: anytype) Vector2(T) {
+            return Vector2(T).new(self.x * other.x, self.z * other.z);
+        }
+        pub fn sub(self: *const Vector2(T), other: anytype) Vector2(T) {
+            return Vector2(T).new(self.x - other.x, self.z - other.z);
+        }
+        pub fn add(self: *const Vector2(T), other: anytype) Vector2(T) {
+            return Vector2(T).new(self.x + other.x, self.z + other.z);
+        }
+        pub fn toType(self: *const @This(), new_type: type) Vector2(new_type) {
+            const x: new_type = helper.numToType(self.x, new_type);
+            const z: new_type = helper.numToType(self.z, new_type);
+            return Vector2(new_type).new(x, z);
+        }
+        pub fn lengthSquared(self: *const Vector2(T), goal_type: type) goal_type {
+            const floated = self.toType(goal_type);
+            const x = floated.x;
+            const z = floated.z;
+            return x * x + z * z;
+        }
+        pub fn length(self: *const Vector2(T), goal_type: anytype) goal_type {
+            return math.sqrt(self.lengthSquared(goal_type));
+        }
+        pub fn normalize(self: *const @This(), goalType: type) VectorZeroErr!Vector(goalType) {
+            const mag = self.length(goalType);
+            if (std.math.approxEqAbs(goalType, mag, 0.0, std.math.floatEps(goalType))) {
+                return error.VectorZero;
+            }
+            const new_vec = self.toType(goalType);
+            const x = new_vec.x / mag;
+            const z = new_vec.z / mag;
+            return Vector2(goalType).new(x, z);
+        }
+    };
+}
 // Generic
 pub fn Vector(comptime T: type) type {
     return struct {
@@ -87,10 +133,11 @@ pub fn Vector(comptime T: type) type {
 }
 
 //LUASTARTDONOTDELETE
-//DELETE_THIS_LINE_ONLY_TO_REBULD=ChunkBlockVector;;
+//DELETE_THIS_LINE_ONLY_TO_REBULD=ChunkBlockVector2Vector;;
 test {
     @import("std").testing.refAllDecls(Chunk);
     @import("std").testing.refAllDecls(Block);
+    @import("std").testing.refAllDecls(Vector2(i32));
     @import("std").testing.refAllDecls(Vector(i32));
 }
 //LUAENDDONOTDELETE

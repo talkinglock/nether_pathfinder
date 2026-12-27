@@ -10,8 +10,8 @@ fn NNInfo(comptime T: type) type {
     return struct {
         alloc: ?std.mem.Allocator,
         options: *NNOptions,
-        best_distance: f64 = math.inf(f64),
-        best_node_array: ?std.ArrayList(*T),
+        best_distance: f64 = math.floatMax(f64),
+        best_node_array: ?*std.ArrayList(*NodeBase(T)),
         best_node: ?*NodeBase(T),
     };
 }
@@ -39,7 +39,7 @@ const SearchType = enum {
     }
 };
 
-fn NodeBase(comptime T: type) type {
+pub fn NodeBase(comptime T: type) type {
     return struct {
         data: T,
         pos: IVec3,
@@ -73,29 +73,31 @@ pub fn KDTree(comptime T: type) type {
         allocator: Allocator,
         root: ?*Node,
 
-        fn insert_search(self: *KDTree(T), data: T, pos: IVec3, inspecting: *Node) Allocator.Error!void {
+        fn insert_search(self: *KDTree(T), data: T, pos: IVec3, inspecting: *Node) Allocator.Error!*Node {
             const comparator = SearchType.from_depth(inspecting.depth);
             const this_dim = comparator.compare(&pos);
             const inspecting_dim = comparator.compare(&inspecting.*.pos);
             if (inspecting_dim >= this_dim) {
                 // right
                 if (inspecting.child_right) |child| {
-                    _ = try insert_search(self, data, pos, child);
+                    return try insert_search(self, data, pos, child);
                 } else {
                     const node = try self.allocator.create(Node);
                     node.* = Node.init(data, pos, inspecting, inspecting.depth + 1);
 
                     inspecting.child_right = node;
+                    return inspecting.child_right.?;
                 }
             } else {
                 // left
                 if (inspecting.child_left) |child| {
-                    _ = try insert_search(self, data, pos, child);
+                    return try insert_search(self, data, pos, child);
                 } else {
                     const node = try self.allocator.create(Node);
                     node.* = Node.init(data, pos, inspecting, inspecting.depth + 1);
 
                     inspecting.child_left = node;
+                    return inspecting.child_left.?;
                 }
             }
         }
@@ -109,7 +111,7 @@ pub fn KDTree(comptime T: type) type {
             const distance = pos.sub(&node.*.pos).lengthSquared(f64);
             if (info.*.options.*.is_radius) {
                 if (distance <= info.*.options.*.radius) {
-                    _ = try info.*.best_node_array.?.append(info.*.alloc.?, &node.data);
+                    _ = try info.*.best_node_array.?.append(info.*.alloc.?, node);
                 }
             } else {
                 if (distance < info.*.best_distance) {
@@ -137,14 +139,14 @@ pub fn KDTree(comptime T: type) type {
             }
         }
 
-        pub fn nearestNeighbor(self: *const KDTree(T), pos: IVec3) ?*T {
+        pub fn nearestNeighbor(self: *const KDTree(T), pos: IVec3) ?*Node {
             var options = NNOptions{ .is_radius = false, .radius = 0 };
             var info = NNInfo(T){ .best_node_array = null, .best_node = null, .options = &options, .alloc = null };
             if (self.root) |root| {
                 _ = self.nn_search(pos, root, &info) catch {};
             }
             if (info.best_node) |node| {
-                return &node.data;
+                return node;
             } else {
                 return null;
             }
@@ -152,23 +154,24 @@ pub fn KDTree(comptime T: type) type {
         pub fn nearestNeighborRadius(
             self: *const KDTree(T),
             pos: IVec3,
-            radius_squared: f64,
+            radius_squared: i32,
             alloc: std.mem.Allocator,
-        ) Allocator.Error!std.ArrayList(*T) {
+            array: *std.ArrayList(*Node),
+        ) Allocator.Error!void {
             var options = NNOptions{ .is_radius = true, .radius = radius_squared };
-            var info = NNInfo(T){ .best_node = null, .best_node_array = std.ArrayList(*T).empty, .options = &options, .alloc = alloc };
+            var info = NNInfo(T){ .best_node = null, .best_node_array = array, .options = &options, .alloc = alloc };
             if (self.root) |root| {
                 _ = try self.nn_search(pos, root, &info);
             }
-            return info.best_node_array.?;
         }
-        pub fn insert(self: *KDTree(T), data: T, pos: IVec3) Allocator.Error!void {
+        pub fn insert(self: *KDTree(T), data: T, pos: IVec3) Allocator.Error!*Node {
             if (self.root) |root| {
-                _ = try insert_search(self, data, pos, root);
+                return try insert_search(self, data, pos, root);
             } else {
                 const node = try self.allocator.create(Node);
                 node.* = Node.init(data, pos, null, 0);
                 self.root = node;
+                return self.root.?;
             }
         }
         pub fn new(alloc: Allocator) KDTree(T) {

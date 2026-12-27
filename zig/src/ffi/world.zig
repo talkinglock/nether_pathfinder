@@ -1,6 +1,7 @@
-const ffi = @import("raw_rust");
+pub const ffi = @import("raw_rust");
 const pos = @import("../common/util/pos.zig");
 const Chunk = @import("chunk.zig").Chunk;
+const builtin = @import("builtin");
 
 /// STACK ALLOCATED
 /// A wrapper of a *pointer!!! to rusts world struct
@@ -13,6 +14,26 @@ pub const World = struct {
     pub fn new() World {
         const raw = ffi.WORLDnewWorld();
         return World{ .raw_pointer = raw };
+    }
+    // Returns false if in debug mode *and* the free was unsafe
+    pub fn rangedFree(self: *World, chunk_pos: *const pos.Chunk, radius_x: i32, radius_z: i32) bool {
+        const is_debug = switch (builtin.mode) {
+            .debug => true,
+            else => false,
+        };
+        const ptr: [*c]ffi.RawWorld = @ptrCast(&self.raw_pointer);
+        const result = ffi.WORLDrangedFree(
+            ptr,
+            chunk_pos.vec.x,
+            chunk_pos.vec.z,
+            radius_x,
+            radius_z,
+            is_debug,
+        );
+        return switch (builtin.mode) {
+            .debug => result,
+            else => false,
+        };
     }
     pub fn rangedAlloc(self: *World, chunk_pos: *const pos.Chunk, radius_x: i32, radius_z: i32) void {
         const ptr: [*c]ffi.RawWorld = @ptrCast(&self.raw_pointer);
